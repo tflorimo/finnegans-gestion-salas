@@ -21,7 +21,8 @@ Sistema integral para la gestión y reserva de salas de reuniones con sincroniza
 
 ## 📋 Descripción
 
-Finnegans es una aplicación empresarial diseñada para optimizar la gestión de salas de reuniones. Permite:
+El "Gestor de Eventos y Salas In-Situ" es una aplicación empresarial diseñada para optimizar la gestión de salas de reuniones. 
+Permite:
 
 - 📅 **Sincronización automática** con Google Calendar
 - ✅ **Check-in** de reuniones para confirmar asistencia
@@ -185,7 +186,6 @@ docker compose down -v
 
 | Documento | Descripción |
 |-----------|-------------|
-| Manual de Despliegue | Guía completa de instalación *(entregado a la empresa)* |
 | Manual del Producto | Configuración de Google Cloud *(entregado a la empresa)* |
 
 ---
