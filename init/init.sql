@@ -1,0 +1,5 @@
+CREATE DATABASE IF NOT EXISTS finnegans;
+CREATE USER IF NOT EXISTS 'finnegans_user'@'%' IDENTIFIED BY 'finnegans_pwd';
+GRANT ALL PRIVILEGES ON finnegans.* TO 'finnegans_user'@'%';
+FLUSH PRIVILEGES;
+SHOW DATABASES;

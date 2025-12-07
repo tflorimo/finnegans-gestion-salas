@@ -1,0 +1,88 @@
+services:
+  mysql:
+    image: mysql:8.3
+    container_name: mysql_prod
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p${MYSQL_ROOT_PASSWORD} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    
+  finnegans_prophet:
+    build: ./prophet
+    container_name: finnegans-prophet
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql # nombre del otro contenedor
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD}
+
+  backend:
+    build: ./backend
+    container_name: finnegans-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT}
+      NODE_ENV: production
+      PORT: 3000
+      # .env
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD}
+
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      ADMIN_EMAILS: ${ADMIN_EMAILS}
+      ADMIN_EMAIL_FOR_SERVICE_ACCOUNT: ${ADMIN_EMAIL_FOR_SERVICE_ACCOUNT}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
+      GOOGLE_ACCESS_TOKEN: ${GOOGLE_ACCESS_TOKEN}
+      GOOGLE_REFRESH_TOKEN: ${GOOGLE_REFRESH_TOKEN}
+      GOOGLE_ALLOWED_DOMAIN: ${GOOGLE_ALLOWED_DOMAIN}
+      GOOGLE_TEST_USERS: ${GOOGLE_TEST_USERS}
+      CUSTOMER_ID: ${CUSTOMER_ID}
+      EMAIL_USER: ${EMAIL_USER}
+      EMAIL_FROM: ${EMAIL_FROM}
+      EMAIL_HOST: ${EMAIL_HOST}
+      EMAIL_PORT: ${EMAIL_PORT}
+      CRON_ROOM_RESOURCES_SYNC: ${CRON_ROOM_RESOURCES_SYNC}
+      CRON_CALENDAR_EVENTS_SYNC: ${CRON_CALENDAR_EVENTS_SYNC}
+      CRON_LOCAL_RESOURCES_SYNC: ${CRON_LOCAL_RESOURCES_SYNC}
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build: ./frontend
+    container_name: finnegans-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "5173:80"
+
+volumes:
+  mysql_data:
